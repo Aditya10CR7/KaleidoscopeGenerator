@@ -1,0 +1,142 @@
+﻿@{
+    ViewData["Title"] = "Kaleidoscope Generator";
+}
+
+<div class="main-shell">
+    <section class="hero-card">
+        <div class="app-badge">
+            ✦ AI-style image effect generator
+        </div>
+
+        <h1 class="hero-title">
+            Turn your photo into a <span class="gradient-text">kaleidoscope artwork</span>
+        </h1>
+
+        <p class="hero-subtitle">
+            Upload a JPG, PNG, or WEBP image and generate a colorful radial mirrored pattern.
+            Bright photos, landscapes, flowers, objects, and abstract images usually create the best results.
+        </p>
+
+        <form asp-controller="Home"
+              asp-action="UploadImage"
+              method="post"
+              enctype="multipart/form-data"
+              class="upload-panel">
+
+            <label for="imageFile" class="form-label">Choose an image</label>
+
+            <input class="form-control"
+                   type="file"
+                   id="imageFile"
+                   name="imageFile"
+                   accept="image/png,image/jpeg,image/webp"
+                   required />
+
+            <div class="preview-box mt-4 d-none" id="previewBox">
+                <div class="preview-header">
+                    <span>Selected image preview</span>
+                    <button type="button" class="preview-clear" id="clearPreview">
+                        Remove
+                    </button>
+                </div>
+
+                <img id="imagePreview"
+                    class="upload-preview"
+                    alt="Selected image preview" />
+            </div>
+
+            <div class="hint-text">
+                Maximum size: 5 MB. Supported formats: JPG, PNG, WEBP.
+            </div>
+
+            <span class="text-danger d-block mt-3">
+                @Html.ValidationMessage("imageFile")
+            </span>
+
+            <div class="slider-panel mt-4">
+                <div class="slider-header">
+                    <label for="segments" class="form-label mb-0">
+                        Kaleidoscope Segments
+                    </label>
+
+                    <span class="segment-value">
+                        <span id="segmentValue">12</span> slices
+                    </span>
+                </div>
+
+                <input type="range"
+                    class="form-range kaleidoscope-range"
+                    id="segments"
+                    name="segments"
+                    min="6"
+                    max="24"
+                    step="2"
+                    value="12" />
+
+                <div class="hint-text">
+                    Fewer slices create a bold mirror effect. More slices create a detailed mandala-style result.
+                </div>
+            </div>
+
+            <button type="submit" class="btn-kaleidoscope">
+                Generate Kaleidoscope
+                <span>→</span>
+            </button>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        const imageInput = document.getElementById("imageFile");
+        const previewBox = document.getElementById("previewBox");
+        const imagePreview = document.getElementById("imagePreview");
+        const clearPreview = document.getElementById("clearPreview");
+
+        const segmentsInput = document.getElementById("segments");
+        const segmentValue = document.getElementById("segmentValue");
+
+        let previewUrl = null;
+
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+
+            if (!file) {
+                previewBox.classList.add("d-none");
+                imagePreview.src = "";
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                previewBox.classList.add("d-none");
+                imagePreview.src = "";
+                return;
+            }
+
+            previewUrl = URL.createObjectURL(file);
+            imagePreview.src = previewUrl;
+            previewBox.classList.remove("d-none");
+        });
+
+        clearPreview.addEventListener("click", function () {
+            imageInput.value = "";
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+
+            imagePreview.src = "";
+            previewBox.classList.add("d-none");
+        });
+
+        segmentsInput.addEventListener("input", function () {
+            segmentValue.textContent = this.value;
+        });
+    </script>
+}

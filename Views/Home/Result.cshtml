@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Kaleidoscope Result";
+}
+
+<div class="main-shell">
+    <section class="hero-card text-center">
+        <div class="app-badge">
+            ✦ Your image is ready
+        </div>
+
+        <h1 class="hero-title mx-auto">
+            Your <span class="gradient-text">kaleidoscope</span> is complete
+        </h1>
+
+        <p class="hero-subtitle mx-auto">
+            Preview your generated artwork below. You can download the PNG or create another version with a different image.
+        </p>
+
+        <div class="result-image-wrap">
+            <img src="@ViewBag.ImageUrl"
+                 alt="Generated kaleidoscope image"
+                 class="result-image" />
+        </div>
+
+        <div class="action-row">
+            <a class="btn-kaleidoscope"
+               asp-controller="Home"
+               asp-action="Download"
+               asp-route-fileName="@ViewBag.FileName">
+                Download Image
+            </a>
+
+            <a class="btn-ghost"
+               asp-controller="Home"
+               asp-action="Index">
+                Try Another Image
+            </a>
+        </div>
+    </section>
+</div>
